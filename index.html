@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Предсказания от белок — В Коломне Есть</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1410;
+    --parchment: #f5efe3;
+    --parchment-dark: #ede3cc;
+    --gold: #c8963c;
+    --gold-light: #e8b85a;
+    --rust: #8b3a1f;
+    --forest: #2d4a2a;
+    --cream: #faf6ed;
+    --muted: #7a6a55;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--parchment);
+    color: var(--ink);
+    font-family: 'Raleway', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(200,150,60,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(139,58,31,0.06) 0%, transparent 50%);
+  }
+
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  .border-frame {
+    position: fixed; inset: 12px; pointer-events: none; z-index: 10;
+    border: 1px solid rgba(200,150,60,0.25);
+  }
+  .border-frame::before {
+    content: '';
+    position: absolute; inset: 4px;
+    border: 1px solid rgba(200,150,60,0.12);
+  }
+
+  .corner {
+    position: fixed; width: 28px; height: 28px; z-index: 11; pointer-events: none;
+  }
+  .corner svg { width: 100%; height: 100%; }
+  .corner-tl { top: 8px; left: 8px; }
+  .corner-tr { top: 8px; right: 8px; transform: scaleX(-1); }
+  .corner-bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+  .corner-br { bottom: 8px; right: 8px; transform: scale(-1); }
+
+  .page {
+    position: relative; z-index: 1;
+    max-width: 600px; margin: 0 auto;
+    padding: 4rem 2rem 5rem;
+  }
+
+  .header { text-align: center; margin-bottom: 3.5rem; }
+
+  .squirrels {
+    display: flex; justify-content: center; gap: 0; margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .sq-wrap {
+    position: relative;
+    animation: float 3s ease-in-out infinite;
+  }
+  .sq-wrap:nth-child(2) { animation-delay: 0.4s; }
+  .sq-wrap:nth-child(3) { animation-delay: 0.8s; }
+  .sq-wrap:nth-child(4) { animation-delay: 1.2s; }
+  .sq-wrap:nth-child(5) { animation-delay: 1.6s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .sq-icon {
+    width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .ornament {
+    color: var(--gold); font-size: 18px; letter-spacing: 0.1em;
+    margin-bottom: 1rem; opacity: 0.7;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+
+  .tagline {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .divider {
+    display: flex; align-items: center; gap: 1rem;
+    margin: 2.5rem 0;
+    color: var(--gold); opacity: 0.5; font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+
+  .card {
+    background: var(--cream);
+    border: 1px solid rgba(200,150,60,0.2);
+    border-radius: 2px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .card::before {
+    content: '';
+    position: absolute; inset: 3px;
+    border: 1px solid rgba(200,150,60,0.08);
+    border-radius: 1px;
+    pointer-events: none;
+  }
+
+  .card-num {
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 0.75rem;
+  }
+
+  .card-body {
+    font-size: 15px; color: var(--ink); line-height: 1.7;
+    margin-bottom: 1.25rem;
+  }
+
+  .pay-btn {
+    display: block; width: 100%;
+    padding: 14px 20px;
+    background: var(--forest);
+    color: var(--parchment);
+    text-decoration: none;
+    font-family: 'Raleway', sans-serif;
+    font-size: 14px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-align: center;
+    border: none; cursor: pointer;
+    border-radius: 1px;
+    transition: background 0.2s, transform 0.1s;
+    position: relative; overflow: hidden;
+  }
+  .pay-btn::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to right, transparent 0%, rgba(255,255,255,0.05) 50%, transparent 100%);
+    transform: translateX(-100%);
+    transition: transform 0.4s;
+  }
+  .pay-btn:hover { background: #1e3a1b; }
+  .pay-btn:hover::after { transform: translateX(100%); }
+  .pay-btn:active { transform: scale(0.99); }
+
+  .predict-btn {
+    display: block; width: 100%;
+    padding: 14px 20px;
+    background: transparent;
+    color: var(--rust);
+    font-family: 'Raleway', sans-serif;
+    font-size: 14px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    text-align: center;
+    border: 1px solid rgba(139,58,31,0.35);
+    cursor: pointer;
+    border-radius: 1px;
+    transition: background 0.2s, border-color 0.2s, transform 0.1s;
+  }
+  .predict-btn:hover { background: rgba(139,58,31,0.06); border-color: rgba(139,58,31,0.6); }
+  .predict-btn:active { transform: scale(0.99); }
+
+  .prophecy-wrap {
+    margin-top: 1.5rem;
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s;
+    opacity: 0;
+  }
+  .prophecy-wrap.open {
+    max-height: 300px;
+    opacity: 1;
+  }
+
+  .prophecy {
+    border-top: 1px solid rgba(200,150,60,0.2);
+    padding-top: 1.25rem;
+  }
+
+  .prophecy-label {
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 0.75rem;
+  }
+
+  .prophecy-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--ink);
+    line-height: 1.65;
+    margin-bottom: 0.75rem;
+  }
+
+  .prophecy-from {
+    font-size: 13px; color: var(--muted);
+  }
+
+  .again-btn {
+    background: none; border: none;
+    font-family: 'Raleway', sans-serif;
+    font-size: 13px; color: var(--muted);
+    cursor: pointer; margin-top: 0.75rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(122,106,85,0.4);
+    padding: 0;
+    transition: color 0.2s;
+  }
+  .again-btn:hover { color: var(--rust); }
+
+  .footer-note {
+    text-align: center; font-size: 13px;
+    color: var(--muted); line-height: 1.7;
+    margin-top: 2rem;
+  }
+  .footer-note a {
+    color: var(--gold); text-decoration: none;
+    border-bottom: 1px solid rgba(200,150,60,0.3);
+  }
+
+  @media (max-width: 480px) {
+    .page { padding: 2.5rem 1.25rem 4rem; }
+    .card { padding: 1.5rem; }
+    .border-frame { inset: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<div class="border-frame"></div>
+<div class="corner corner-tl">
+  <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 26 L2 2 L26 2" stroke="rgba(200,150,60,0.5)" stroke-width="1" fill="none"/>
+    <path d="M2 14 L8 14 M14 2 L14 8" stroke="rgba(200,150,60,0.3)" stroke-width="0.5"/>
+  </svg>
+</div>
+<div class="corner corner-tr">
+  <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 26 L2 2 L26 2" stroke="rgba(200,150,60,0.5)" stroke-width="1" fill="none"/>
+    <path d="M2 14 L8 14 M14 2 L14 8" stroke="rgba(200,150,60,0.3)" stroke-width="0.5"/>
+  </svg>
+</div>
+<div class="corner corner-bl">
+  <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 26 L2 2 L26 2" stroke="rgba(200,150,60,0.5)" stroke-width="1" fill="none"/>
+    <path d="M2 14 L8 14 M14 2 L14 8" stroke="rgba(200,150,60,0.3)" stroke-width="0.5"/>
+  </svg>
+</div>
+<div class="corner corner-br">
+  <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 26 L2 2 L26 2" stroke="rgba(200,150,60,0.5)" stroke-width="1" fill="none"/>
+    <path d="M2 14 L8 14 M14 2 L14 8" stroke="rgba(200,150,60,0.3)" stroke-width="0.5"/>
+  </svg>
+</div>
+
+<div class="page">
+  <header class="header">
+    <div class="squirrels">
+      <div class="sq-wrap"><div class="sq-icon">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="20" cy="26" rx="9" ry="7" fill="#8b6340"/>
+          <ellipse cx="20" cy="15" rx="7" ry="6" fill="#a07848"/>
+          <ellipse cx="20" cy="14" rx="4" ry="3" fill="#c49a60"/>
+          <circle cx="17" cy="13" r="1.2" fill="#1a1410"/>
+          <circle cx="23" cy="13" r="1.2" fill="#1a1410"/>
+          <ellipse cx="20" cy="16" rx="1.5" ry="0.8" fill="#c49a60"/>
+          <path d="M14 10 Q12 6 15 7 Q14 9 16 10" fill="#8b6340"/>
+          <path d="M26 10 Q28 6 25 7 Q26 9 24 10" fill="#8b6340"/>
+          <path d="M12 28 Q6 32 8 38 Q14 34 20 33" fill="#6b4a28"/>
+          <path d="M28 28 Q34 32 32 38 Q26 34 20 33" fill="#6b4a28"/>
+          <ellipse cx="20" cy="33" rx="5" ry="3" fill="#7a5530"/>
+        </svg>
+      </div></div>
+      <div class="sq-wrap"><div class="sq-icon">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="20" cy="26" rx="9" ry="7" fill="#7a5030"/>
+          <ellipse cx="20" cy="15" rx="7" ry="6" fill="#9a6838"/>
+          <ellipse cx="20" cy="14" rx="4" ry="3" fill="#b88850"/>
+          <circle cx="17" cy="13" r="1.2" fill="#1a1410"/>
+          <circle cx="23" cy="13" r="1.2" fill="#1a1410"/>
+          <ellipse cx="20" cy="16" rx="1.5" ry="0.8" fill="#b88850"/>
+          <path d="M14 10 Q12 6 15 7 Q14 9 16 10" fill="#7a5030"/>
+          <path d="M26 10 Q28 6 25 7 Q26 9 24 10" fill="#7a5030"/>
+          <path d="M29 20 Q36 18 35 28 Q30 26 28 28" fill="#6b4020"/>
+        </svg>
+      </div></div>
+      <div class="sq-wrap"><div class="sq-icon">
+        <svg width="44" height="44" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="20" cy="26" rx="10" ry="8" fill="#c8963c"/>
+          <ellipse cx="20" cy="15" rx="8" ry="7" fill="#daa84e"/>
+          <ellipse cx="20" cy="14" rx="5" ry="3.5" fill="#f0c878"/>
+          <circle cx="17" cy="13" r="1.4" fill="#1a1410"/>
+          <circle cx="23" cy="13" r="1.4" fill="#1a1410"/>
+          <circle cx="17.5" cy="12.5" r="0.4" fill="white"/>
+          <circle cx="23.5" cy="12.5" r="0.4" fill="white"/>
+          <ellipse cx="20" cy="16" rx="1.8" ry="1" fill="#f0c878"/>
+          <path d="M13 10 Q10 4 14 6 Q13 8 15 10" fill="#c8963c"/>
+          <path d="M27 10 Q30 4 26 6 Q27 8 25 10" fill="#c8963c"/>
+          <path d="M11 27 Q4 30 6 38 Q13 33 20 32" fill="#a07828"/>
+          <path d="M29 27 Q36 30 34 38 Q27 33 20 32" fill="#a07828"/>
+        </svg>
+      </div></div>
+      <div class="sq-wrap"><div class="sq-icon">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="20" cy="26" rx="9" ry="7" fill="#7a5030"/>
+          <ellipse cx="20" cy="15" rx="7" ry="6" fill="#9a6838"/>
+          <ellipse cx="20" cy="14" rx="4" ry="3" fill="#b88850"/>
+          <circle cx="17" cy="13" r="1.2" fill="#1a1410"/>
+          <circle cx="23" cy="13" r="1.2" fill="#1a1410"/>
+          <ellipse cx="20" cy="16" rx="1.5" ry="0.8" fill="#b88850"/>
+          <path d="M14 10 Q12 6 15 7 Q14 9 16 10" fill="#7a5030"/>
+          <path d="M26 10 Q28 6 25 7 Q26 9 24 10" fill="#7a5030"/>
+          <path d="M11 27 Q4 30 6 38 Q13 33 20 32" fill="#5a3820"/>
+        </svg>
+      </div></div>
+      <div class="sq-wrap"><div class="sq-icon">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="20" cy="26" rx="9" ry="7" fill="#8b6340"/>
+          <ellipse cx="20" cy="15" rx="7" ry="6" fill="#a07848"/>
+          <ellipse cx="20" cy="14" rx="4" ry="3" fill="#c49a60"/>
+          <circle cx="17" cy="13" r="1.2" fill="#1a1410"/>
+          <circle cx="23" cy="13" r="1.2" fill="#1a1410"/>
+          <ellipse cx="20" cy="16" rx="1.5" ry="0.8" fill="#c49a60"/>
+          <path d="M14 10 Q12 6 15 7 Q14 9 16 10" fill="#8b6340"/>
+          <path d="M26 10 Q28 6 25 7 Q26 9 24 10" fill="#8b6340"/>
+          <path d="M29 20 Q36 18 35 28 Q30 26 28 28" fill="#7a5530"/>
+        </svg>
+      </div></div>
+    </div>
+
+    <div class="ornament">✦ ✦ ✦</div>
+    <h1>Предсказания от белок</h1>
+    <p class="tagline">Пять провидиц живут в ресторане «В Коломне Есть». Угости их — и они откроют тебе тайное.</p>
+  </header>
+
+  <div class="divider">❧</div>
+
+  <div class="card">
+    <p class="card-num">Шаг первый — угощение</p>
+    <p class="card-body">Переведи любую сумму на корм белкам. Это добровольное пожертвование между людьми — не облагается налогом и идёт напрямую на уход за нашими провидицами.</p>
+    <a class="pay-btn" href="https://pay.cloudtips.ru/p/52904b3c" target="_blank">Поддержать белок</a>
+  </div>
+
+  <div class="card">
+    <p class="card-num">Шаг второй — предсказание</p>
+    <p class="card-body">После перевода нажми кнопку. Белки почуют твою щедрость и откроют послание именно для тебя.</p>
+    <button class="predict-btn" id="predictBtn">Получить предсказание</button>
+
+    <div class="prophecy-wrap" id="prophecyWrap">
+      <div class="prophecy">
+        <p class="prophecy-label">Белки говорят</p>
+        <p class="prophecy-text" id="prophecyText"></p>
+        <p class="prophecy-from" id="prophecyFrom"></p>
+        <button class="again-btn" id="againBtn">Спросить ещё раз</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-note">
+    Ресторан старорусской кухни «В Коломне Есть»<br>
+    Исторический центр Коломны
+  </p>
+</div>
+
+<script>
+const predictions = [
+  { text: "Дорога, которую ты откладывал, приведёт именно туда, куда нужно. Выйди завтра.", from: "Белка первая" },
+  { text: "Не все слова сказаны. Один разговор ещё ждёт тебя — не бойся его начать.", from: "Белка вторая" },
+  { text: "Удача не приходит сама. Она прячется там, где ты не смотрел. Осмотрись.", from: "Белка третья" },
+  { text: "Что положено в закрома — не пропадёт. Твой труд вернётся сторицей.", from: "Белка четвёртая" },
+  { text: "Гость, принёсший угощение, уходит с подарком. Ты принёс — жди доброго.", from: "Белка пятая" },
+  { text: "Орех крепок снаружи, сладок внутри. Присмотрись к тому, что кажется сложным.", from: "Белка первая" },
+  { text: "Зима близко, но ты уже сделал запасы. Грядущее не страшно тому, кто готов.", from: "Белка вторая" },
+  { text: "Коломна стоит семь веков — значит, и твоё дело выстоит. Не торопи.", from: "Белка третья" },
+  { text: "Тот, кто угощает других, никогда не остаётся голодным сам.", from: "Белка четвёртая" },
+  { text: "Смотри на вершины деревьев — там виднее, куда бежать дальше.", from: "Белка пятая" },
+  { text: "Хорошее не кончается, оно просто меняет форму. Следи за переменами.", from: "Белка первая" },
+  { text: "Путь в тысячу вёрст начинается с первого шага по коломенской брусчатке.", from: "Белка вторая" },
+  { text: "Страх — это не знак опасности. Чаще всего это знак, что ты близко к важному.", from: "Белка третья" },
+  { text: "Древние говорили: дерево не падает от одного удара. Продолжай.", from: "Белка четвёртая" },
+  { text: "То, что ты ищешь снаружи, давно живёт внутри. Тише. Прислушайся.", from: "Белка пятая" },
+  { text: "Нынешнее лето богаче прошлого — и следующее будет богаче нынешнего.", from: "Белка первая" },
+  { text: "Один орех, спрятанный в нужном месте, кормит всю зиму. Выбери место с умом.", from: "Белка вторая" },
+  { text: "Не тот ветер помеха, кто знает, куда плыть.", from: "Белка третья" },
+  { text: "Радость — не награда за труд. Она и есть сам труд, если делать его с душой.", from: "Белка четвёртая" },
+  { text: "Сегодня ночью тебе приснится что-то важное. Запомни.", from: "Белка пятая" },
+  { text: "В твоём окружении есть человек, который ждёт твоего слова. Не заставляй его ждать долго.", from: "Белка первая" },
+  { text: "Перемена, которой ты боишься, уже началась. И ты с ней справляешься.", from: "Белка вторая" },
+  { text: "Иногда лучший ответ — это молчание и стакан горячего чаю.", from: "Белка третья" },
+  { text: "Ты больше, чем думаешь о себе в трудные минуты.", from: "Белка четвёртая" },
+  { text: "Старые стены Коломны слышали куда более сложные истории и всё равно устояли. Устоишь и ты.", from: "Белка пятая" },
+  { text: "Щедрость возвращается. Не в той же монете, но всегда возвращается.", from: "Белка первая" },
+  { text: "Не ищи знак — ты уже его получил. Вот он.", from: "Белка вторая" },
+  { text: "Скоро встреча, которая изменит твой взгляд на привычное.", from: "Белка третья" },
+  { text: "Есть вещи, которые не надо торопить. Дай им вызреть, как антоновке в саду.", from: "Белка четвёртая" },
+  { text: "Ты пришёл за предсказанием, но ответ ты уже знал. Доверяй себе.", from: "Белка пятая" },
+];
+
+let lastIdx = -1;
+const btn = document.getElementById('predictBtn');
+const wrap = document.getElementById('prophecyWrap');
+const text = document.getElementById('prophecyText');
+const from = document.getElementById('prophecyFrom');
+const again = document.getElementById('againBtn');
+
+function reveal() {
+  let idx;
+  do { idx = Math.floor(Math.random() * predictions.length); } while (idx === lastIdx);
+  lastIdx = idx;
+  const p = predictions[idx];
+
+  wrap.classList.remove('open');
+  setTimeout(() => {
+    text.textContent = p.text;
+    from.textContent = '— ' + p.from;
+    wrap.classList.add('open');
+  }, wrap.classList.contains('open') ? 300 : 0);
+}
+
+btn.addEventListener('click', reveal);
+again.addEventListener('click', reveal);
+</script>
+</body>
+</html>
